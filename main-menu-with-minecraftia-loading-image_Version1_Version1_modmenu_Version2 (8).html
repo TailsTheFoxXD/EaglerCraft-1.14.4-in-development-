@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft Java Edition 1.14</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.cdnfonts.com/css/minecraftia" rel="stylesheet">
+  <style>
+    :root {
+      --body-font: 'Minecraftia', monospace, Arial, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--body-font) !important;
+      background: #222;
+      box-sizing: border-box;
+    }
+    body { font-family: var(--body-font) !important; overflow: hidden; }
+    * { font-family: var(--body-font) !important; box-sizing: inherit; }
+    .background {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      overflow: hidden;
+      background: url('download 25.jpeg') 0% center/cover no-repeat;
+      animation: bg-pan 18s ease-in-out infinite;
+    }
+    @keyframes bg-pan {
+      0%   { background-position: 0% center; }
+      45%  { background-position: 45% center; }
+      55%  { background-position: 55% center; }
+      100% { background-position: 100% center; }
+    }
+    .vignette {
+      pointer-events: none;
+      position: fixed; left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      background: radial-gradient(ellipse at center,
+        rgba(0,0,0,0) 50%, rgba(0,0,0,0.28) 100%);
+      z-index: 1;
+    }
+    /* LOADING SCREEN IMAGE/GIF */
+    #loadingScreen {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      background: #de3136;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-family: var(--body-font) !important;
+      transition: opacity 0.5s;
+    }
+    #loadingScreenImage {
+      max-width: 65vw;
+      max-height: 56vh;
+      display: block;
+      margin: 0 auto 7vh auto;
+      border-radius: 10px;
+      box-shadow: 0 0 38px #181714, 0 0 0 12px #de3136 inset;
+      background: #de3136;
+    }
+    #loadingText {
+      color: #fffbe9;
+      padding: 14px 38px;
+      border-radius: 12px;
+      background: #c01516;
+      letter-spacing: 1.2px;
+      font-size: 1.3em;
+      box-shadow: 0 0 19px #c01516ad;
+    }
+    @media (max-width: 600px) {
+      #loadingScreenImage { max-width: 94vw; max-height: 35vh; }
+      #loadingText { font-size: 1.03em; padding:7px 7vw;}
+    }
+    .mainmenu { position: absolute; top: 52%; left: 50%; transform: translate(-50%, -52%);
+      z-index: 2; min-width: 340px; text-align: center; user-select: none; }
+    .logo-container { position: relative; width: 420px; max-width: 98vw; margin: 0 auto; margin-bottom: 14px; }
+    .mc-logo { width: 100%; image-rendering: pixelated; filter: drop-shadow(0 6px 0 #232323);}
+    .mc-logo-fallback { width: 100%; color: #c7aa56; font-size: 2.6em; letter-spacing: 3px; margin-bottom: 0px;
+      text-shadow: 2px 2px 8px #444, 0 0 26px #c7aa56; background: linear-gradient(90deg,#e1c962,#b09c3d); border-radius: 3px;}
+    .splash { position: absolute; left: 55%; top: 23%; transform: translate(-50%, -50%) rotate(-19deg) scale(1.18,0.75);
+      font-size: 1.2em; color: #ffe742; text-shadow: 2px 2px 0 #4c420c; pointer-events: auto; user-select: none; opacity: 0.91;
+      animation: splashpulse 2s infinite alternate; white-space: nowrap; z-index: 4;}
+    @keyframes splashpulse { from { opacity: 0.7; } to { opacity: 1; } }
+    .menu-buttons { margin: 36px auto 0 auto; display: flex; flex-direction: column; gap: 17px; width: 280px; max-width: 93vw; align-items: center; }
+    .mc-btn { width: 98%; font-size: 1.02em; padding: 14px 0; letter-spacing: 1.7px; background: #e5c963; color: #2e2811;
+      font-family: var(--body-font) !important; border: 4px solid #8a751d; border-radius: 7px; filter: drop-shadow(1px 2px 0 #736312);
+      box-shadow: 0 0 0 2px #292515; cursor: pointer; transition: background 0.18s, color 0.18s, box-shadow 0.18s; outline: none;
+      position: relative;}
+    .mc-btn:hover, .mc-btn:focus { background: #fffde9; color: #b69c32; box-shadow: 0 0 8px 0 #ffe742; }
+    .mc-btn:active { background: #ddbe45; color: #333; box-shadow: none; }
+    .mc-btn .tooltip { display: none; position: absolute; left: 105%; top: 50%; transform: translateY(-50%);
+      background: #292e0d; color: #fcfcaa; border: 1px solid #7bbc37; border-radius: 8px; font-size: 0.93em;
+      font-family: var(--body-font) !important; padding: 8px 13px; white-space: nowrap; z-index: 100; }
+    .mc-btn:hover .tooltip, .mc-btn:focus .tooltip { display: block; }
+    .footer { position: fixed; bottom: 9px; left: 15px; font-size: 1.06em; color: #ece7bcbe; font-family: var(--body-font) !important;
+      user-select: none; z-index: 20; letter-spacing: 1px; opacity: 0.82; text-shadow: 1.5px 2px 0 #181714;}
+    .version { position: fixed; bottom: 9px; right: 15px; color: #fbefc0be; font-size: 0.99em; font-family: var(--body-font) !important;
+      text-align: right; opacity: 0.81; z-index: 20; text-shadow: 1.5px 1px 0px #181714;}
+    /* Modal styling unchanged */
+    .modal,
+    .modal-sp,
+    .modal-mp { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 101;
+      background: rgba(16,16,22,0.84); align-items: center; justify-content: center; flex-direction: column; font-family: var(--body-font) !important; }
+    .modal.active, .modal-sp.active, .modal-mp.active { display: flex !important; }
+    .modal-content, .modal-sp-content, .modal-mp-content { background: #282723f5; border: 4px solid #8a751d; border-radius: 14px; box-shadow: 0 0 40px #323111;
+      min-width: 390px; max-width: 98vw; padding: 35px 36px 22px 36px; color: #ffe7a2; position: relative; text-align: center; font-family: var(--body-font) !important; display: flex; flex-direction: column; align-items: center;}
+    .sp-title, .mp-title, .op-title { font-size: 1.3em; color: #f2d875; margin-bottom: 24px; letter-spacing: 2px; text-shadow: 2px 2px 0 #736312;
+      font-family: var(--body-font) !important; text-align: center; width: 100%; }
+    .world-list, .server-list { background: #222019c6; border-radius: 7px; border: 2px solid #998742; padding: 19px; margin-bottom: 17px; max-height: 160px; min-height: 80px; text-align: left; overflow-y: auto; width: 95%; }
+    .world-list-item, .server-list-item { margin: 3px 0 8px 0; padding: 7px 11px; background: #373212b2; color: #ede5a1; border: 2px solid #7d6b2b; border-radius: 6px;
+      font-size: 1.09em; cursor: pointer; outline: none; transition: background 0.14s, border 0.14s; position: relative; display: flex; align-items: center; }
+    .world-list-item.selected, .world-list-item:hover, .server-list-item.selected, .server-list-item:hover { background: #ffe9a259; border: 2px solid #ffe7a2; color: #333; }
+    .sp-btn-group, .mp-btn-group, .op-btn-group { display: flex; gap: 14px; margin-top: 5px; justify-content: center; }
+    .sp-btn, .mp-btn, .op-btn { background: #e5c963; color: #2e2811; border: 3px solid #8a751d; border-radius: 7px; font-size: 1em; padding: 10px 24px; min-width: 110px; cursor: pointer; margin-bottom: 0; transition: background 0.15s; box-shadow: 0 0 0 2px #292515;}
+    .sp-btn:hover, .sp-btn:focus, .mp-btn:hover, .mp-btn:focus, .op-btn:hover, .op-btn:focus { background: #fffde9; color: #b69c32; box-shadow: 0 0 8px 0 #ffe742; outline: none; }
+    .sp-btn:active, .mp-btn:active, .op-btn:active { background: #ddbe45; color: #333; box-shadow: none; }
+    .minecraft-slider-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; margin-top: 3px; justify-content: center; width: 100%; }
+    .minecraft-slider-label { min-width: 55px; font-size: 1em; text-align: right; color: #ffe742; }
+    .minecraft-slider { -webkit-appearance: none; appearance: none; width: 200px; height: 16px; background: #473a17;
+      border: 2px solid #a68a27; border-radius: 7px; outline: none; padding: 0; display: inline-block; position: relative; margin-right: 2px; }
+    .minecraft-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 21px; height: 21px; background: #bebeb1;
+      border: 2px solid #ffe742; border-radius: 4px; box-shadow: 2px 2px 0 #888,0 0 12px #adadaddd; cursor: pointer; transition: background 0.2s;}
+    .minecraft-slider:active::-webkit-slider-thumb, .minecraft-slider:hover::-webkit-slider-thumb { background: #ffe742; border-color: #e5c963; }
+    .minecraft-slider-value { display: inline-block; min-width: 38px; font-size: 1em; color: #ffe742; text-align: left; }
+    .options-btn-group { width: 100%; display: flex; flex-direction: row; gap: 14px; margin-top: 18px; margin-bottom: 0; justify-content: center; }
+    .modal-content button { min-width: 0; flex-shrink: 1; }
+    #optionsFeedback { margin-top:11px; font-size:1em; color:#a3ff7b; display:none; text-align: center; width: 95%; }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+  <div class="vignette"></div>
+  <!-- LOADING SCREEN using your red GIF (#3) -->
+  <div id="loadingScreen">
+    <img id="loadingScreenImage" src="mojang-logo-2.gif" alt="Loading..." />
+    <div id="loadingText">Loading resources...</div>
+  </div>
+
+  <div class="mainmenu">
+    <div class="logo-container">
+      <img src="Java_Edition.webp"
+        alt="Minecraft Logo" class="mc-logo"
+        onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';"/>
+      <div class="mc-logo-fallback" id="logoFallback" style="display:none;">MIN<br>CRAFT</div>
+      <div class="splash" id="splash"></div>
+    </div>
+    <div class="menu-buttons">
+      <button class="mc-btn" id="singleplayerBtn" tabindex="0">
+        Singleplayer
+        <span class="tooltip">Play offline world</span>
+      </button>
+      <button class="mc-btn" id="multiplayerBtn" tabindex="0">
+        Multiplayer
+        <span class="tooltip">Connect to Minecraft server</span>
+      </button>
+      <button class="mc-btn" id="modMenuBtn" tabindex="0">
+        Mod Menu
+        <span class="tooltip">Manage mods</span>
+      </button>
+      <button class="mc-btn" id="optionsBtn" tabindex="0">
+        Options
+        <span class="tooltip">Game settings</span>
+      </button>
+      <button class="mc-btn" id="quitBtn" tabindex="0">
+        Quit
+        <span class="tooltip">Leave game</span>
+      </button>
+    </div>
+  </div>
+  <div class="footer">
+    &copy; 2025 TailsTheFoxXD / Uzi_btw_BITE_ME | 
+    <a href="https://github.com/TailsTheFoxXD" style="color:#e5e528;">GitHub</a>
+  </div>
+  <div class="version">Minecraft 1.14 | © 2025 Mojang AB | Do not Redistribute </div>
+
+  <!-- MOD MENU MODAL -->
+  <div id="modMenuModal" class="modal">
+    <div class="modal-content" style="min-width:340px;">
+      <div class="op-title">Mod Menu</div>
+      <div id="modList" style="width:97%;margin-bottom:14px;padding:10px 0;">
+        <!-- Mod items will be injected here -->
+      </div>
+      <div class="options-btn-group">
+        <button id="closeModMenu" class="op-btn">Close</button>
+      </div>
+      <div id="modMenuFeedback"></div>
+    </div>
+  </div>
+
+  <!-- Singleplayer Modal -->
+  <div id="singleplayerModal" class="modal-sp">
+    <div class="modal-sp-content">
+      <div class="sp-title">Select World</div>
+      <div class="world-list" id="worldList"></div>
+      <div class="sp-btn-group">
+        <button class="sp-btn" id="spCreateBtn">Create New World</button>
+        <button class="sp-btn" id="spDeleteBtn" disabled>Delete</button>
+        <button class="sp-btn" id="spPlayBtn" disabled>Play Selected</button>
+        <button class="sp-btn" id="spBackBtn">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+  <!-- Multiplayer Modal -->
+  <div id="multiplayerModal" class="modal-mp">
+    <div class="modal-mp-content">
+      <div class="mp-title">Multiplayer Servers</div>
+      <div class="server-list" id="serverList"></div>
+      <form id="customServerForm" style="width:100%;margin:16px 0;text-align:center;">
+        <label for="customServerInput" style="display:block;margin-bottom:5px;color:#adadad;width:100%;">Join Minecraft Server:</label>
+        <input type="text" id="customServerInput" placeholder="wss://eaglerunstable.eagler.host" style="width:68%;font-family:'Minecraftia',monospace;padding:7px 8px;border:2px solid #998742;border-radius:6px;font-size:1.03em;margin-bottom:5px;margin-top:2px;">
+        <button type="submit" class="mp-btn" style="padding:9px 26px;margin-left:11px;">Join</button>
+      </form>
+      <div class="mp-btn-group">
+        <button class="mp-btn" id="mpRefreshBtn">Refresh</button>
+        <button class="mp-btn" id="mpBackBtn">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+  <!-- Options Modal -->
+  <div id="optionsModal" class="modal">
+    <div class="modal-content">
+      <div class="op-title">Options</div>
+      <label for="volume">Volume:</label>
+      <input type="range" id="volume" min="0" max="100" value="60" class="minecraft-slider" /><span id="volumeValue" class="minecraft-slider-value">60</span>
+      <br>
+      <div class="minecraft-slider-wrap">
+        <span class="minecraft-slider-label">FOV:</span>
+        <input type="range" id="fovBar" min="40" max="110" value="70" class="minecraft-slider" />
+        <span id="fovBarValue" class="minecraft-slider-value">70</span>
+      </div>
+      <label for="fov" style="font-size:0.9em;color:#adadad;width:100%;">(Low=Small, 70=Normal, 110=Quake Pro)</label>
+      <br>
+      <label for="brightness">Brightness:</label>
+      <input type="range" id="brightness" min="0" max="100" value="50" class="minecraft-slider" /><span id="brightnessValue" class="minecraft-slider-value">50</span>
+      <br>
+      <label for="language">Language:</label>
+      <select id="language">
+        <option value="en">English (US)</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ja">日本語</option>
+      </select>
+      <br>
+      <label for="fullscreen">
+        <input type="checkbox" id="fullscreen"> Fullscreen
+      </label>
+      <br>
+      <div class="options-btn-group">
+        <button id="defaultOptions" class="op-btn">Reset to Default</button>
+        <button id="saveOptions" class="op-btn">Save</button>
+        <button id="closeOptions" class="op-btn">Cancel</button>
+      </div>
+      <div id="optionsFeedback"></div>
+    </div>
+  </div>
+  <script>
+    // Loading screen with image logic
+    function hideLoadingScreen() {
+      document.getElementById('loadingScreen').style.opacity = "0";
+      setTimeout(() => {
+        document.getElementById('loadingScreen').style.display = "none";
+      }, 500);
+    }
+    function showLoadingScreen(text, duration=3200) { // <-- now 3200ms (longer loading screen)
+      const loadingScreen = document.getElementById('loadingScreen');
+      loadingScreen.style.display = "flex";
+      loadingScreen.style.opacity = "1";
+      document.getElementById('loadingText').innerText = text || "Loading resources...";
+      setTimeout(hideLoadingScreen, duration+350);
+    }
+    window.onload = function() {
+      showLoadingScreen("Loading...", 2600); // <-- now 2600ms (longer loading screen)
+    };
+
+    // SPLASH TEXT
+    const splashTexts = [
+      "Hello World!", "JavaScript Edition!", "Now in HD!", "Powered by TailsTheFoxXD!", "Creepers gonna creep...",
+      "Redstone ready!", "Placing blocks!", "Infinite worlds!", "1.14 Bees included!", "Play with friends soon!",
+      "Not a Mojang product!", "Not for resale!", "Survival? Creative? Up to you!", "Look, splashes!",
+      "100% more foxes!", "Inspired by Notch!", "Now with better UI!", "No Herobrine.", "Coding is fun!",
+      "Punching trees!", "Simulated seeds!", "Local game hosting!", "This is a demo!","Best played fullscreen!"
+    ];
+    function setSplash() {
+      const splash = document.getElementById('splash');
+      let n = Math.floor(Math.random() * splashTexts.length);
+      splash.innerText = splashTexts[n];
+    }
+    setSplash();
+    document.getElementById('splash').onclick = setSplash;
+
+    // MAIN MENU BUTTONS
+    document.getElementById('singleplayerBtn').onclick = function() {
+      showLoadingScreen("Loading Singleplayer...", 2000);
+      setTimeout(showSingleplayerMenu, 2000);
+    };
+    document.getElementById('multiplayerBtn').onclick = function() {
+      showLoadingScreen("Loading Multiplayer...", 2000);
+      setTimeout(showMultiplayerMenu, 2000);
+    };
+    document.getElementById('optionsBtn').onclick = function() {
+      showLoadingScreen("Loading Settings...", 1200);
+      setTimeout(showOptionsMenu, 1200);
+    };
+    document.getElementById('quitBtn').onclick = function() {
+      window.close();
+      setTimeout(function() {
+        showQuitOverlay();
+      }, 400);
+    };
+    function showQuitOverlay() {
+      if (document.getElementById('quitOverlay')) return;
+      var div = document.createElement('div');
+      div.id = 'quitOverlay';
+      div.innerHTML = `<div class="box">
+        <div style="margin-bottom: 18px;">
+          Browser prevented closing the tab.<br><br>
+          Please close this tab manually.
+        </div>
+        <button onclick="document.getElementById('quitOverlay').remove()">Okay</button>
+      </div>`;
+      document.body.appendChild(div);
+    }
+
+    // Singleplayer modal logic
+    const singleplayerModal = document.getElementById('singleplayerModal');
+    const worldListEl = document.getElementById('worldList');
+    const spCreateBtn = document.getElementById('spCreateBtn');
+    const spDeleteBtn = document.getElementById('spDeleteBtn');
+    const spPlayBtn = document.getElementById('spPlayBtn');
+    const spBackBtn = document.getElementById('spBackBtn');
+    let worlds = [
+      { name: 'New World', lastPlayed: '2025-11-08', mode: 'Survival' },
+      { name: 'Testing123', lastPlayed: '2025-12-01', mode: 'Creative' },
+      { name: 'Redstone Lab', lastPlayed: '2025-09-19', mode: 'Survival' }
+    ];
+    let selectedWorldIdx = null;
+    function showSingleplayerMenu() {
+      populateWorldList();
+      singleplayerModal.classList.add('active');
+    }
+    function hideSingleplayerMenu() {
+      singleplayerModal.classList.remove('active');
+      selectedWorldIdx = null;
+      updateSPButtons();
+    }
+    function populateWorldList() {
+      worldListEl.innerHTML = '';
+      if (worlds.length === 0) {
+        worldListEl.innerHTML = '<div style="color:#caa21b;font-size:1.1em;padding:18px;">No worlds found.<br>Click "Create New World"</div>';
+      } else {
+        worlds.forEach((world, idx) => {
+          let el = document.createElement('div');
+          el.className = 'world-list-item';
+          el.tabIndex = 0;
+          el.innerHTML = `<strong>${world.name}</strong>
+            <span style="font-size:0.87em;color:#f6e9b0;margin-left:auto;">
+            ${world.mode} &mdash; Last played: ${world.lastPlayed}
+            </span>`;
+          el.onclick = function() { selectWorld(idx); };
+          el.onkeydown = function(e) {
+            if (e.key === 'Enter' || e.key === ' ') selectWorld(idx);
+          }
+          if (selectedWorldIdx === idx) el.classList.add('selected');
+          worldListEl.appendChild(el);
+        });
+      }
+      updateSPButtons();
+    }
+    function selectWorld(idx) {
+      selectedWorldIdx = idx;
+      populateWorldList();
+      updateSPButtons();
+    }
+    function updateSPButtons() {
+      spDeleteBtn.disabled = selectedWorldIdx === null;
+      spPlayBtn.disabled = selectedWorldIdx === null;
+    }
+    spBackBtn.onclick = hideSingleplayerMenu;
+    spCreateBtn.onclick = function() {
+      let name = prompt('New world name:');
+      if (name) {
+        worlds.push({
+          name: name,
+          lastPlayed: (new Date()).toISOString().slice(0,10),
+          mode: 'Survival'
+        });
+        populateWorldList();
+      }
+    };
+    spDeleteBtn.onclick = function() {
+      if (selectedWorldIdx != null) {
+        if(confirm("Delete world '" + worlds[selectedWorldIdx].name + "'?")) {
+          worlds.splice(selectedWorldIdx, 1);
+          selectedWorldIdx = null;
+          populateWorldList();
+        }
+      }
+    };
+    spPlayBtn.onclick = function() {
+      if(selectedWorldIdx != null) {
+        alert("Playing world: " + worlds[selectedWorldIdx].name + " (demo)");
+        hideSingleplayerMenu();
+      }
+    };
+
+    // Multiplayer modal logic
+    const multiplayerModal = document.getElementById('multiplayerModal');
+    const serverListEl = document.getElementById('serverList');
+    const mpRefreshBtn = document.getElementById('mpRefreshBtn');
+    const mpBackBtn = document.getElementById('mpBackBtn');
+    const customServerForm = document.getElementById('customServerForm');
+    const customServerInput = document.getElementById('customServerInput');
+    let servers = [
+      { name: 'Unstable SMP', url: 'wss://eaglerunstable.eagler.host' },
+      { name: 'Asspixel', url: 'wss://mc.asspixel.net' },
+      { name: 'Arch MC', url: 'wss://mc.arch.lol' },
+      { name: 'Ayunboom', url: 'wss://sigma.nowisnottheti.me' }
+    ];
+    let selectedServerIdx = null;
+    function showMultiplayerMenu() {
+      populateServerList();
+      multiplayerModal.classList.add('active');
+      customServerInput.value = '';
+    }
+    function hideMultiplayerMenu() {
+      multiplayerModal.classList.remove('active');
+      selectedServerIdx = null;
+    }
+    function populateServerList() {
+      serverListEl.innerHTML = '';
+      if (servers.length === 0) {
+        serverListEl.innerHTML = '<div style="color:#caa21b;font-size:1.1em;padding:18px;">No servers found.</div>';
+      } else {
+        servers.forEach((server, idx) => {
+          let el = document.createElement('div');
+          el.className = 'server-list-item';
+          el.tabIndex = 0;
+          el.innerHTML = `<strong>${server.name}</strong> <span style="color:#ffe742;margin-left:18px;font-size:0.94em;">${server.url}</span>`;
+          el.onclick = function() { selectServer(idx); joinEaglercraftServer(server.url); };
+          el.onkeydown = function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { selectServer(idx); joinEaglercraftServer(server.url);}
+          }
+          if (selectedServerIdx === idx) el.classList.add('selected');
+          serverListEl.appendChild(el);
+        });
+      }
+    }
+    function selectServer(idx) {
+      selectedServerIdx = idx;
+      populateServerList();
+    }
+    mpBackBtn.onclick = hideMultiplayerMenu;
+    mpRefreshBtn.onclick = function() { populateServerList(); };
+    customServerForm.onsubmit = function(e) {
+      e.preventDefault();
+      let url = customServerInput.value.trim();
+      if (!url) return;
+      joinEaglercraftServer(url);
+    };
+    function joinEaglercraftServer(url) {
+      if (url.startsWith("http")) {
+        window.open(url, "_blank");
+      } else if (url.startsWith("wss://")) {
+        window.open("tuffaltjs.speedslicer.dev"+encodeURIComponent(url), "_blank");
+      } else {
+        alert("Please enter a valid Eaglercraft server address (url or wss://domain)");
+      }
+    }
+
+    // Options modal logic
+    const modal = document.getElementById('optionsModal');
+    function showOptionsMenu() {
+      modal.classList.add('active');
+    }
+    function closeOptionsModal() {
+      modal.classList.remove('active');
+      document.getElementById('optionsFeedback').style.display = 'none';
+    }
+    document.getElementById('closeOptions').onclick = closeOptionsModal;
+    document.getElementById('saveOptions').onclick = function() {
+      const volume = document.getElementById('volume').value;
+      const fov = document.getElementById('fovBar').value;
+      const brightness = document.getElementById('brightness').value;
+      const lang = document.getElementById('language').value;
+      const fullscreen = document.getElementById('fullscreen').checked;
+      document.getElementById('optionsFeedback').textContent =
+        `Settings saved! Volume=${volume}, FOV=${fov}, Brightness=${brightness}, Language=${lang}` + (fullscreen ? ', Fullscreen' : '');
+      document.getElementById('optionsFeedback').style.display = 'block';
+      setTimeout(closeOptionsModal, 800);
+    };
+    document.getElementById('defaultOptions').onclick = function() {
+      document.getElementById('volume').value = 60;
+      document.getElementById('fovBar').value = 70;
+      document.getElementById('brightness').value = 50;
+      document.getElementById('language').value = "en";
+      document.getElementById('fullscreen').checked = false;
+      document.getElementById('optionsFeedback').textContent = "Reset to default.";
+      document.getElementById('optionsFeedback').style.display = 'block';
+      setTimeout(()=>{document.getElementById('optionsFeedback').style.display='none'},600);
+      document.getElementById('volumeValue').textContent = 60;
+      document.getElementById('fovBarValue').textContent = 70;
+      document.getElementById('brightnessValue').textContent = 50;
+    };
+    document.getElementById('volume').oninput = function() {
+      document.getElementById('volumeValue').textContent = this.value;
+    };
+    document.getElementById('fovBar').oninput = function() {
+      document.getElementById('fovBarValue').textContent = this.value;
+    }
+    document.getElementById('brightness').oninput = function() {
+      document.getElementById('brightnessValue').textContent = this.value;
+    };
+
+    // ESC CLOSE
+    window.addEventListener('keydown', function(e) {
+      if (modal.classList.contains('active') && e.key === "Escape") closeOptionsModal();
+      if (singleplayerModal.classList.contains('active') && e.key === "Escape") hideSingleplayerMenu();
+      if (multiplayerModal.classList.contains('active') && e.key === "Escape") hideMultiplayerMenu();
+    });
+    window.onclick = function(e) {
+      if (e.target == modal) closeOptionsModal();
+      if (e.target == singleplayerModal) singleplayerModal.classList.remove('active');
+      if (e.target == multiplayerModal) multiplayerModal.classList.remove('active');
+    };
+    // MAIN MENU NAVIGATION
+    const menuButtons = [
+      document.getElementById('singleplayerBtn'),
+      document.getElementById('multiplayerBtn'),
+      document.getElementById('modMenuBtn'), // <-- ADDED for easy keyboard nav
+      document.getElementById('optionsBtn'),
+      document.getElementById('quitBtn')
+    ];
+    let menuFocusIdx = 0;
+    function focusButton(idx) {
+      idx = ((idx % menuButtons.length) + menuButtons.length) % menuButtons.length;
+      menuFocusIdx = idx;
+      menuButtons[idx].focus();
+    }
+    focusButton(0);
+    document.addEventListener('keydown', function(e) {
+      if (modal.classList.contains('active') || singleplayerModal.classList.contains('active')
+        || multiplayerModal.classList.contains('active') || modMenuModal.classList.contains('active')) return;
+      if (document.activeElement.classList.contains('mc-btn')) {
+        if (["ArrowUp", "ArrowLeft"].includes(e.key)) {
+          focusButton(menuFocusIdx - 1);
+        } else if (["ArrowDown", "ArrowRight"].includes(e.key)) {
+          focusButton(menuFocusIdx + 1);
+        } else if (e.key === "Enter" || e.key === " ") {
+          document.activeElement.click();
+        }
+      }
+      if (e.key.toLowerCase() === "o") {
+        document.getElementById('optionsBtn').focus();
+        document.getElementById('optionsBtn').click();
+      }
+    });
+
+    // MOD MENU LOGIC
+    const modMenuModal = document.getElementById("modMenuModal");
+    const modMenuBtn = document.getElementById("modMenuBtn");
+    const closeModMenuBtn = document.getElementById("closeModMenu");
+    const modListEl = document.getElementById("modList");
+    const modMenuFeedback = document.getElementById("modMenuFeedback");
+
+    let mods = [
+      { name: "X-Ray", enabled: false, description: "See through blocks (demo effect)" },
+      { name: "Flying", enabled: false, description: "Allow flying in Survival (demo effect)" },
+      { name: "ViaVersion Veiwer", enabled: true, description: "Why be stuck on an older version?" }
+    ];
+
+    modMenuBtn.onclick = function() {
+      showLoadingScreen("Loading Mods...", 1100);
+      setTimeout(showModMenu, 1100);
+    };
+
+    function showModMenu() {
+      populateModList();
+      modMenuModal.classList.add('active');
+    }
+    function hideModMenu() {
+      modMenuModal.classList.remove('active');
+      modMenuFeedback.textContent = "";
+    }
+    closeModMenuBtn.onclick = hideModMenu;
+
+    function populateModList() {
+      modListEl.innerHTML = "";
+      if(mods.length === 0) {
+        modListEl.innerHTML = '<div style="color:#f3ad21;font-size:1.1em;">No mods installed.</div>';
+      } else {
+        mods.forEach((mod, idx) => {
+          let el = document.createElement('div');
+          el.style = 'background:#352f1a;padding:11px 13px;margin-bottom:7px;border-radius:7px;display:flex;align-items:center;';
+          el.innerHTML = `
+            <span style="flex:1;">
+              <strong>${mod.name}</strong>
+              <span style="color:#ffe742;font-size:0.98em;margin-left:13px;">${mod.enabled ? '[Enabled]' : '[Disabled]'}</span>
+              <div style="color:#ffefb2;font-size:0.91em;margin-top:2px;">${mod.description}</div>
+            </span>
+            <button style="margin-left:20px;min-width:90px;" class="op-btn" id="toggleMod${idx}">${mod.enabled ? 'Disable' : 'Enable'}</button>
+          `;
+          modListEl.appendChild(el);
+          document.getElementById(`toggleMod${idx}`).onclick = function(){
+            mods[idx].enabled = !mods[idx].enabled;
+            modMenuFeedback.textContent = `${mod.name} has been ${mods[idx].enabled ? 'enabled' : 'disabled'}!`;
+            populateModList();
+            setTimeout(()=>modMenuFeedback.textContent='',900);
+          };
+        });
+      }
+    }
+
+    // ESC and background close for Mod Menu
+    window.addEventListener('keydown', function(e) {
+      if (modMenuModal.classList.contains('active') && e.key === "Escape") hideModMenu();
+    });
+    window.onclick = function(e) {
+      if (e.target == modMenuModal) hideModMenu();
+    };
+  </script>
+</body>
+</html>
